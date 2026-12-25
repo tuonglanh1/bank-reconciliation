@@ -1,0 +1,58 @@
+{
+  "name": "bank-reconciliation",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "nest build import-service && nest build transaction-service",
+    "start:import": "node dist/apps/import-service/main.js",
+    "start:transaction": "node dist/apps/transaction-service/main.js",
+    "dev:import": "nest start import-service --watch",
+    "dev:transaction": "nest start transaction-service --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest",
+    "smoke": "bash scripts/smoke.sh",
+    "generate": "node scripts/generate-file.mjs",
+    "test:integration": "npm run build && jest --config jest.integration.config.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1195.0",
+    "@aws-sdk/lib-storage": "3.1195.0",
+    "@nestjs/common": "11.2.15",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/platform-express": "11.2.15",
+    "amqp-connection-manager": "4.1.15",
+    "amqplib": "0.10.9",
+    "busboy": "1.6.0",
+    "csv-parse": "7.0.3",
+    "dotenv": "16.6.1",
+    "pg": "8.23.1",
+    "pg-copy-streams": "7.0.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "saxes": "6.0.0",
+    "yauzl": "3.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "11.0.24",
+    "@types/amqplib": "0.10.8",
+    "@types/busboy": "1.5.5",
+    "@types/express": "5.0.6",
+    "@types/jest": "30.0.0",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/pg-copy-streams": "1.2.5",
+    "@types/yauzl": "3.4.0",
+    "@types/yazl": "3.3.1",
+    "jest": "30.5.2",
+    "testcontainers": "12.2.3",
+    "ts-jest": "29.4.15",
+    "ts-loader": "9.6.2",
+    "typescript": "5.9.3",
+    "yazl": "3.3.1"
+  }
+}

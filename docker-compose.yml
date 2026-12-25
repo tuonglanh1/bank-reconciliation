@@ -1,0 +1,74 @@
+name: bank-reconciliation
+
+x-app: &app
+  build: .
+  image: bank-reconciliation
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    minio: { condition: service_healthy }
+
+x-app-env: &app-env
+  IMPORT_DB_URL: postgres://import_service:import_service@postgres:5432/import_service
+  TRANSACTION_DB_URL: postgres://transaction_service:transaction_service@postgres:5432/transaction_service
+  RABBITMQ_URL: amqp://bank:bank@rabbitmq:5672
+  S3_ENDPOINT: http://minio:9000
+  TRANSACTION_SERVICE_URL: http://transaction-service:3001
+
+services:
+  import-service:
+    <<: *app
+    command: node dist/apps/import-service/main.js
+    environment: *app-env
+    ports: ['3000:3000']
+
+  transaction-service:
+    <<: *app
+    command: node dist/apps/transaction-service/main.js
+    environment: *app-env
+    # No published port: only import-service talks to it, over the compose network.
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ['5432:5432']
+    volumes:
+      - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h: the temporary server used during initialisation listens on the socket only.
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: bank
+      RABBITMQ_DEFAULT_PASS: bank
+    ports: ['5672:5672', '15672:15672']
+    healthcheck:
+      test: rabbitmq-diagnostics -q check_port_connectivity
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-06-18T00-00-00Z
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ['9000:9000', '9001:9001']
+    volumes: ['minio-data:/data']
+    healthcheck:
+      test: mc ready local
+      interval: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
+  minio-data:

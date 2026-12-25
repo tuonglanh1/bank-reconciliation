@@ -1,0 +1,8 @@
+﻿date;content;amount;type
+21/03/2020 10:20:11;"Chuyển khoản; ghi chú ""A"" \N C:\temp";+100.000;Deposit
+31/02/2020 10:20:11;Ngày không tồn tại;+100.000;Deposit
+20/03/2020 20:20:11;Sai dấu;-50.000;Deposit
+
+20/03/2020 20:20:11;Số lẻ;+100.50;Transfer
+20/03/2020 20:20:11;Thiếu cột;-50.000
+20/03/2020 20:20:11;Dòng cuối;-1.250.000;withdraw
